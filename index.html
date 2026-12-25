@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Daily Tracker 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --blush: #f9e4e4;
+    --rose: #e8a4a4;
+    --deep-rose: #c97b7b;
+    --sage: #b5c4b1;
+    --cream: #fdf6f0;
+    --warm-white: #fffaf7;
+    --text: #3d2c2c;
+    --soft-text: #7a5c5c;
+    --accent: #d4856a;
+    --gold: #c9a96e;
+    --lavender: #c5b8d4;
+    --mint: #a8c4b8;
+    --card-bg: rgba(255,250,247,0.92);
+    --border: rgba(200,160,140,0.25);
+    --shadow: 0 4px 24px rgba(180,100,100,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Decorative background blobs */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px; right: -120px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #f7d4d4 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -100px; left: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #d4e8d4 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 220px;
+    background: var(--card-bg);
+    border-right: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    display: flex; flex-direction: column;
+    padding: 28px 16px;
+    z-index: 100;
+    box-shadow: 2px 0 20px rgba(180,100,100,0.06);
+  }
+  .sidebar-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--deep-rose);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .sidebar-sub {
+    font-size: 0.72rem;
+    color: var(--soft-text);
+    margin-bottom: 28px;
+    font-style: italic;
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: none; background: none;
+    color: var(--soft-text);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-align: left;
+    transition: all 0.2s;
+    margin-bottom: 4px;
+    width: 100%;
+  }
+  .nav-btn:hover { background: var(--blush); color: var(--deep-rose); }
+  .nav-btn.active { background: linear-gradient(135deg, var(--blush), #f0dada); color: var(--deep-rose); font-weight: 600; }
+  .nav-icon { font-size: 1.1rem; }
+  .sidebar-date-picker {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .sidebar-date-picker label {
+    font-size: 0.75rem;
+    color: var(--soft-text);
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .sidebar-date-picker input[type=date] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--warm-white);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    outline: none;
+  }
+  .sidebar-date-picker input[type=date]:focus { border-color: var(--rose); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: 220px;
+    padding: 32px 36px;
+    position: relative; z-index: 1;
+    min-height: 100vh;
+  }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    display: flex; align-items: baseline; gap: 16px;
+    margin-bottom: 28px;
+  }
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .page-date-label {
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    color: var(--accent);
+  }
+
+  /* ── GRID LAYOUT ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .col-span-2 { grid-column: span 2; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(8px);
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: 0 8px 32px rgba(180,100,100,0.12); }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--deep-rose);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── HIDDEN PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── WEATHER ── */
+  .weather-icons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .weather-opt {
+    width: 38px; height: 38px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--warm-white);
+    user-select: none;
+  }
+  .weather-opt.selected { border-color: var(--rose); background: var(--blush); transform: scale(1.12); }
+  .weather-temp { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .weather-temp input {
+    width: 80px; padding: 6px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px; background: var(--warm-white);
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; color: var(--text);
+  }
+  .weather-temp input:focus { border-color: var(--rose); }
+  .weather-temp span { font-size: 0.85rem; color: var(--soft-text); }
+
+  /* ── PRIORITIES & TODOS ── */
+  .checklist-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    animation: fadeIn 0.3s ease;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checkbox {
+    width: 20px; height: 20px; min-width: 20px;
+    border: 2px solid var(--rose);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+    background: var(--warm-white);
+    font-size: 0.75rem;
+  }
+  .checkbox.checked { background: var(--rose); color: white; border-color: var(--deep-rose); }
+  .checklist-input {
+    flex: 1;
+    border: none; background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; color: var(--text);
+    outline: none;
+  }
+  .checklist-input.done { text-decoration: line-through; color: var(--soft-text); }
+  .checklist-input::placeholder { color: #c4a9a9; }
+  .add-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: none; border: 1.5px dashed var(--rose);
+    color: var(--deep-rose); border-radius: 10px;
+    padding: 7px 14px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem; font-weight: 500;
+    margin-top: 10px; transition: all 0.18s;
+    width: 100%;
+    justify-content: center;
+  }
+  .add-btn:hover { background: var(--blush); border-style: solid; }
+  .delete-btn {
+    background: none; border: none; cursor: pointer;
+    color: #d4a0a0; font-size: 1rem;
+    padding: 2px 4px; transition: color 0.15s;
+    line-height: 1;
+  }
+  .delete-btn:hover { color: var(--deep-rose); }
+
+  /* ── SCHEDULE ── */
+  .schedule-list { max-height: 420px; overflow-y: auto; padding-right: 4px; }
+  .schedule-list::-webkit-scrollbar { width: 4px; }
+  .schedule-list::-webkit-scrollbar-thumb { background: var(--rose); border-radius: 4px; }
+  .schedule-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(200,160,140,0.15);
+  }
+  .time-label {
+    font-size: 0.78rem; color: var(--soft-text);
+    width: 42px; min-width: 42px;
+    font-weight: 500; font-family: 'Caveat', cursive; font-size: 1rem;
+  }
+  .schedule-input {
+    flex: 1; border: none; background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; color: var(--text); outline: none;
+    padding: 3px 6px; border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .schedule-input:focus { background: var(--blush); }
+  .schedule-input::placeholder { color: #d4b5b5; }
+  .schedule-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%; background: var(--border);
+    min-width: 8px; transition: background 0.2s;
+  }
+  .schedule-dot.filled { background: var(--rose); }
+
+  /* ── MOOD ── */
+  .mood-row { display: flex; gap: 10px; justify-content: space-between; }
+  .mood-opt {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 5px; cursor: pointer; padding: 10px 6px;
+    border-radius: 14px; border: 2px solid var(--border);
+    transition: all 0.2s; background: var(--warm-white);
+    font-size: 1.5rem;
+  }
+  .mood-opt span { font-size: 0.7rem; color: var(--soft-text); font-weight: 500; }
+  .mood-opt.selected { border-color: var(--rose); background: var(--blush); transform: scale(1.06); }
+
+  /* ── WATER ── */
+  .water-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .water-cup {
+    font-size: 1.6rem; cursor: pointer;
+    filter: grayscale(1) opacity(0.4);
+    transition: all 0.18s; user-select: none;
+  }
+  .water-cup.filled { filter: none; transform: scale(1.1); }
+  .water-label { font-size: 0.82rem; color: var(--soft-text); margin-top: 8px; }
+
+  /* ── MONEY ── */
+  .money-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .money-field label {
+    font-size: 0.75rem; font-weight: 600;
+    color: var(--soft-text); display: block; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .money-input {
+    width: 100%; padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px; background: var(--warm-white);
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    color: var(--text); outline: none;
+    transition: border-color 0.18s;
+  }
+  .money-input:focus { border-color: var(--rose); }
+  .money-balance {
+    margin-top: 14px; padding: 12px;
+    background: linear-gradient(135deg, var(--blush), #f7ece7);
+    border-radius: 12px; text-align: center;
+  }
+  .money-balance span { font-size: 0.8rem; color: var(--soft-text); }
+  .money-balance .amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; color: var(--deep-rose);
+    font-weight: 600; display: block; margin-top: 2px;
+  }
+  .money-entries { margin-top: 12px; max-height: 160px; overflow-y: auto; }
+  .money-entry-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .money-entry-row.income { color: #5a9e7a; }
+  .money-entry-row.expense { color: #c97b7b; }
+  .money-entry-row input[type=text], .money-entry-row input[type=number] {
+    border: none; background: none; font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; outline: none; color: inherit;
+  }
+  .money-entry-row input[type=text] { flex: 1; }
+  .money-entry-row input[type=number] { width: 80px; text-align: right; }
+
+  /* ── FOCUS TIMER ── */
+  .timer-display {
+    text-align: center; padding: 20px 0 14px;
+  }
+  .timer-circle {
+    width: 150px; height: 150px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: conic-gradient(var(--rose) 0%, var(--blush) 0%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    box-shadow: 0 0 0 8px var(--blush), 0 0 0 12px rgba(232,164,164,0.2);
+    transition: background 0.5s;
+  }
+  .timer-circle-inner {
+    width: 118px; height: 118px;
+    border-radius: 50%;
+    background: var(--warm-white);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .timer-time {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--text); font-weight: 600;
+  }
+  .timer-phase {
+    font-size: 0.72rem; color: var(--soft-text);
+    font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .timer-controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+  .timer-btn {
+    padding: 9px 22px; border-radius: 50px;
+    border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-weight: 600;
+    font-size: 0.88rem; transition: all 0.18s;
+  }
+  .timer-btn.primary { background: var(--rose); color: white; }
+  .timer-btn.primary:hover { background: var(--deep-rose); transform: translateY(-1px); }
+  .timer-btn.secondary { background: var(--blush); color: var(--deep-rose); }
+  .timer-btn.secondary:hover { background: var(--rose); color: white; }
+  .timer-presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .preset-btn {
+    padding: 5px 14px; border-radius: 20px;
+    border: 1.5px solid var(--border); background: var(--warm-white);
+    cursor: pointer; font-size: 0.8rem; color: var(--soft-text);
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover, .preset-btn.active { background: var(--blush); border-color: var(--rose); color: var(--deep-rose); }
+  .study-sessions { margin-top: 12px; }
+  .session-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; background: var(--blush);
+    border-radius: 10px; margin-bottom: 6px;
+    font-size: 0.83rem;
+  }
+  .session-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); min-width: 8px; }
+  .session-badge {
+    margin-left: auto; padding: 2px 10px;
+    background: var(--rose); color: white;
+    border-radius: 20px; font-size: 0.72rem; font-weight: 600;
+  }
+  .total-study {
+    text-align: center; padding: 10px;
+    background: linear-gradient(135deg, var(--blush), #f7ece7);
+    border-radius: 12px; margin-top: 10px;
+  }
+  .total-study span { font-size: 0.78rem; color: var(--soft-text); }
+  .total-study .big { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--deep-rose); display: block; }
+
+  /* ── HABITS ── */
+  .habit-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+  }
+  .habit-row:last-child { border-bottom: none; }
+  .habit-name { flex: 1; font-size: 0.9rem; }
+  .habit-check {
+    width: 26px; height: 26px;
+    border: 2px solid var(--sage);
+    border-radius: 8px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s; background: var(--warm-white); font-size: 0.9rem;
+  }
+  .habit-check.done { background: var(--sage); border-color: #8aad86; }
+  .habit-streak { font-size: 0.75rem; color: var(--gold); font-weight: 600; }
+
+  /* ── NOTES ── */
+  .notes-area {
+    width: 100%; min-height: 140px;
+    border: 1.5px solid var(--border); border-radius: 14px;
+    background: var(--warm-white); padding: 14px;
+    font-family: 'Caveat', cursive; font-size: 1.05rem;
+    color: var(--text); resize: vertical; outline: none;
+    line-height: 1.7;
+    transition: border-color 0.18s;
+  }
+  .notes-area:focus { border-color: var(--rose); }
+  .notes-area::placeholder { color: #d4b5b5; }
+
+  /* ── HISTORY PAGE ── */
+  .history-list { display: flex; flex-direction: column; gap: 14px; }
+  .history-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px 20px;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .history-card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(180,100,100,0.12); border-color: var(--rose); }
+  .history-card-date {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; color: var(--text); font-weight: 600;
+  }
+  .history-card-meta { display: flex; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
+  .history-pill {
+    padding: 3px 12px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 500;
+    background: var(--blush); color: var(--deep-rose);
+  }
+  .history-pill.green { background: #e4f0e4; color: #5a9e6a; }
+  .history-pill.gold { background: #f5ecd8; color: #a07830; }
+  .history-empty {
+    text-align: center; padding: 60px 20px;
+    color: var(--soft-text);
+  }
+  .history-empty .big-icon { font-size: 3rem; margin-bottom: 12px; }
+  .history-empty p { font-family: 'Caveat', cursive; font-size: 1.3rem; }
+
+  /* ── SAVE BUTTON ── */
+  .save-bar {
+    position: fixed; bottom: 24px; right: 30px;
+    display: flex; gap: 10px; z-index: 200;
+  }
+  .save-btn {
+    padding: 12px 28px; border-radius: 50px;
+    background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+    color: white; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 16px rgba(180,100,100,0.35);
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .save-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(180,100,100,0.4); }
+  .save-btn:active { transform: translateY(0); }
+  .save-toast {
+    position: fixed; bottom: 80px; right: 30px;
+    background: var(--text); color: white;
+    padding: 10px 20px; border-radius: 50px;
+    font-size: 0.85rem; font-family: 'DM Sans', sans-serif;
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.3s; pointer-events: none; z-index: 300;
+  }
+  .save-toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── STATS ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .stat-box {
+    background: var(--blush); border-radius: 14px;
+    padding: 14px; text-align: center;
+  }
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: var(--deep-rose); font-weight: 600;
+    display: block;
+  }
+  .stat-lbl { font-size: 0.72rem; color: var(--soft-text); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ── MISC ── */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .section-gap { margin-bottom: 18px; }
+  textarea, input, select { font-family: inherit; }
+  .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .tag-input {
+    padding: 5px 12px; border: 1.5px solid var(--border);
+    border-radius: 20px; background: var(--warm-white);
+    font-size: 0.82rem; color: var(--text); outline: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s;
+  }
+  .tag-input:focus { border-color: var(--rose); }
+  .floral-divider {
+    text-align: center; color: var(--rose);
+    font-size: 1.2rem; margin: 6px 0; opacity: 0.5;
+  }
+  .today-highlight {
+    background: linear-gradient(135deg, #fce8e8, #f0ede8);
+    border-color: var(--rose);
+  }
+  input[type=number]::-webkit-inner-spin-button { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">🌸 My Day</div>
+  <div class="sidebar-sub">your daily companion</div>
+
+  <button class="nav-btn active" onclick="showPage('today')" id="nav-today">
+    <span class="nav-icon">🌤️</span> Today's Planner
+  </button>
+  <button class="nav-btn" onclick="showPage('focus')" id="nav-focus">
+    <span class="nav-icon">⏱️</span> Focus Timer
+  </button>
+  <button class="nav-btn" onclick="showPage('habits')" id="nav-habits">
+    <span class="nav-icon">✨</span> Habits
+  </button>
+  <button class="nav-btn" onclick="showPage('money')" id="nav-money">
+    <span class="nav-icon">💰</span> Money
+  </button>
+  <button class="nav-btn" onclick="showPage('notes')" id="nav-notes">
+    <span class="nav-icon">📓</span> Notes
+  </button>
+  <button class="nav-btn" onclick="showPage('history')" id="nav-history">
+    <span class="nav-icon">📅</span> History
+  </button>
+  <button class="nav-btn" onclick="showPage('stats')" id="nav-stats">
+    <span class="nav-icon">📊</span> Stats
+  </button>
+
+  <div class="sidebar-date-picker">
+    <label>📅 Viewing date</label>
+    <input type="date" id="datePicker" onchange="changeDate(this.value)"/>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════ TODAY PAGE ════════════════════════════════ -->
+<main class="main">
+<div class="page active" id="page-today">
+
+  <div class="page-header">
+    <h1 class="page-title">Today's Planner</h1>
+    <span class="page-date-label" id="displayDate"></span>
+  </div>
+
+  <div class="grid-2 section-gap">
+
+    <!-- Weather -->
+    <div class="card">
+      <div class="card-title">🌤 Weather</div>
+      <div class="weather-icons" id="weatherIcons">
+        <div class="weather-opt" data-w="sunny" onclick="selectWeather('sunny')" title="Sunny">☀️</div>
+        <div class="weather-opt" data-w="cloudy" onclick="selectWeather('cloudy')" title="Cloudy">☁️</div>
+        <div class="weather-opt" data-w="rainy" onclick="selectWeather('rainy')" title="Rainy">🌧️</div>
+        <div class="weather-opt" data-w="windy" onclick="selectWeather('windy')" title="Windy">💨</div>
+        <div class="weather-opt" data-w="stormy" onclick="selectWeather('stormy')" title="Stormy">⛈️</div>
+        <div class="weather-opt" data-w="snowy" onclick="selectWeather('snowy')" title="Snowy">❄️</div>
+        <div class="weather-opt" data-w="foggy" onclick="selectWeather('foggy')" title="Foggy">🌫️</div>
+        <div class="weather-opt" data-w="hot" onclick="selectWeather('hot')" title="Hot">🌡️</div>
+      </div>
+      <div class="weather-temp">
+        <input type="number" id="weatherTemp" placeholder="°C" oninput="saveDay()"/>
+        <span>°C today</span>
+      </div>
+    </div>
+
+    <!-- Mood -->
+    <div class="card">
+      <div class="card-title">🌈 Mood</div>
+      <div class="mood-row" id="moodRow">
+        <div class="mood-opt" data-m="amazing" onclick="selectMood('amazing')">😄<span>Amazing</span></div>
+        <div class="mood-opt" data-m="good" onclick="selectMood('good')">🙂<span>Good</span></div>
+        <div class="mood-opt" data-m="okay" onclick="selectMood('okay')">😐<span>Okay</span></div>
+        <div class="mood-opt" data-m="meh" onclick="selectMood('meh')">😕<span>Meh</span></div>
+        <div class="mood-opt" data-m="bad" onclick="selectMood('bad')">😞<span>Bad</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule -->
+  <div class="card section-gap">
+    <div class="card-title">🕐 Plans & Schedule</div>
+    <div class="schedule-list" id="scheduleList"></div>
+  </div>
+
+  <div class="grid-2 section-gap">
+    <!-- Priorities -->
+    <div class="card">
+      <div class="card-title">🎯 3 Priorities</div>
+      <div id="priorityList"></div>
+      <button class="add-btn" onclick="addItem('priority')">+ Add priority</button>
+    </div>
+
+    <!-- To Do -->
+    <div class="card">
+      <div class="card-title">✅ To Do List</div>
+      <div id="todoList"></div>
+      <button class="add-btn" onclick="addItem('todo')">+ Add task</button>
+    </div>
+  </div>
+
+  <div class="grid-2 section-gap">
+    <!-- Things to Get Done -->
+    <div class="card">
+      <div class="card-title">📋 Things to Get Done</div>
+      <div id="thingsList"></div>
+      <button class="add-btn" onclick="addItem('things')">+ Add item</button>
+    </div>
+
+    <!-- Water -->
+    <div class="card">
+      <div class="card-title">💧 Water Intake</div>
+      <div class="water-row" id="waterRow">
+        <div class="water-cup" data-cup="1" onclick="toggleWater(1)">🥛</div>
+        <div class="water-cup" data-cup="2" onclick="toggleWater(2)">🥛</div>
+        <div class="water-cup" data-cup="3" onclick="toggleWater(3)">🥛</div>
+        <div class="water-cup" data-cup="4" onclick="toggleWater(4)">🥛</div>
+        <div class="water-cup" data-cup="5" onclick="toggleWater(5)">🥛</div>
+        <div class="water-cup" data-cup="6" onclick="toggleWater(6)">🥛</div>
+        <div class="water-cup" data-cup="7" onclick="toggleWater(7)">🥛</div>
+        <div class="water-cup" data-cup="8" onclick="toggleWater(8)">🥛</div>
+      </div>
+      <div class="water-label" id="waterLabel">0 / 8 glasses</div>
+    </div>
+  </div>
+
+  <!-- Today's Note -->
+  <div class="card section-gap">
+    <div class="card-title">📝 Today's Reflection / Notes</div>
+    <textarea class="notes-area" id="todayNote" placeholder="How did today go? Any thoughts, feelings, wins..." rows="4" oninput="saveDay()"></textarea>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════ FOCUS PAGE ════════════════════════════════ -->
+<div class="page" id="page-focus">
+  <div class="page-header">
+    <h1 class="page-title">Focus Timer</h1>
+    <span class="page-date-label" id="focusDateLabel"></span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">⏱️ Pomodoro / Focus</div>
+      <div class="timer-display">
+        <div class="timer-circle" id="timerCircle">
+          <div class="timer-circle-inner">
+            <div class="timer-time" id="timerDisplay">25:00</div>
+            <div class="timer-phase" id="timerPhase">Focus</div>
+          </div>
+        </div>
+      </div>
+      <div class="timer-presets">
+        <button class="preset-btn active" onclick="setPreset(25,'Focus')" id="preset-25">25 min</button>
+        <button class="preset-btn" onclick="setPreset(50,'Deep Work')" id="preset-50">50 min</button>
+        <button class="preset-btn" onclick="setPreset(90,'Flow')" id="preset-90">90 min</button>
+        <button class="preset-btn" onclick="setPreset(5,'Break')" id="preset-5">5 min Break</button>
+        <button class="preset-btn" onclick="setPreset(15,'Long Break')" id="preset-15">15 min Break</button>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn secondary" onclick="resetTimer()">↺ Reset</button>
+        <button class="timer-btn primary" id="startStopBtn" onclick="toggleTimer()">▶ Start</button>
+      </div>
+
+      <!-- Subject tag -->
+      <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:10px;">
+        <span style="font-size:0.82rem;color:var(--soft-text);">Subject:</span>
+        <input class="tag-input" id="sessionSubject" placeholder="e.g. Physics, Maths..." style="width:160px;"/>
+      </div>
+    </div>
+
+    <!-- Session log -->
+    <div class="card">
+      <div class="card-title">📚 Study Sessions Today</div>
+      <div class="total-study">
+        <span>Total study time today</span>
+        <span class="big" id="totalStudyTime">0h 0m</span>
+      </div>
+      <div class="study-sessions" id="sessionLog" style="margin-top:12px;max-height:280px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ HABITS PAGE ════════════════════════════════ -->
+<div class="page" id="page-habits">
+  <div class="page-header">
+    <h1 class="page-title">Habits Tracker</h1>
+    <span class="page-date-label" id="habitsDateLabel"></span>
+  </div>
+  <div class="card">
+    <div class="card-title">✨ Daily Habits</div>
+    <div id="habitsList"></div>
+    <button class="add-btn" style="margin-top:14px;" onclick="addHabit()">+ Add new habit</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ MONEY PAGE ════════════════════════════════ -->
+<div class="page" id="page-money">
+  <div class="page-header">
+    <h1 class="page-title">Money Tracker</h1>
+    <span class="page-date-label" id="moneyDateLabel"></span>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">💸 Add Entry</div>
+      <div class="money-grid" style="margin-bottom:14px;">
+        <div class="money-field">
+          <label>Description</label>
+          <input class="money-input" type="text" id="moneyDesc" placeholder="e.g. Lunch, Books..."/>
+        </div>
+        <div class="money-field">
+          <label>Amount (₹)</label>
+          <input class="money-input" type="number" id="moneyAmt" placeholder="0"/>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="timer-btn primary" style="flex:1;" onclick="addMoneyEntry('income')">+ Income</button>
+        <button class="timer-btn secondary" style="flex:1;background:var(--blush);color:var(--deep-rose);" onclick="addMoneyEntry('expense')">- Expense</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">💰 Balance</div>
+      <div class="money-balance">
+        <span>Today's Balance</span>
+        <span class="amount" id="moneyBalance">₹ 0</span>
+      </div>
+      <div class="money-grid" style="margin-top:12px;">
+        <div style="text-align:center;padding:10px;background:#e8f5ee;border-radius:10px;">
+          <div style="font-size:0.72rem;color:#5a9e7a;font-weight:600;text-transform:uppercase;">Income</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#3a8a5a;" id="totalIncome">₹ 0</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#fce8e8;border-radius:10px;">
+          <div style="font-size:0.72rem;color:#c97b7b;font-weight:600;text-transform:uppercase;">Expenses</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#c97b7b;" id="totalExpense">₹ 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px;">
+    <div class="card-title">📋 Today's Entries</div>
+    <div id="moneyEntriesList" style="max-height:300px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ NOTES PAGE ════════════════════════════════ -->
+<div class="page" id="page-notes">
+  <div class="page-header">
+    <h1 class="page-title">Notes</h1>
+    <span class="page-date-label" id="notesDateLabel"></span>
+  </div>
+  <div class="card">
+    <div class="card-title">📓 Free Notes / Journal</div>
+    <textarea class="notes-area" id="notesArea" placeholder="Your thoughts, ideas, anything..." rows="16" oninput="saveDay()" style="min-height:320px;"></textarea>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ HISTORY PAGE ════════════════════════════════ -->
+<div class="page" id="page-history">
+  <div class="page-header">
+    <h1 class="page-title">History</h1>
+    <span class="page-date-label">revisit past days 🌸</span>
+  </div>
+  <div id="historyList" class="history-list"></div>
+</div>
+
+<!-- ════════════════════════════════ STATS PAGE ════════════════════════════════ -->
+<div class="page" id="page-stats">
+  <div class="page-header">
+    <h1 class="page-title">Stats & Insights</h1>
+  </div>
+  <div class="grid-3 section-gap">
+    <div class="stat-box"><span class="stat-val" id="stat-days">0</span><span class="stat-lbl">Days Tracked</span></div>
+    <div class="stat-box"><span class="stat-val" id="stat-study">0h</span><span class="stat-lbl">Total Study</span></div>
+    <div class="stat-box"><span class="stat-val" id="stat-tasks">0</span><span class="stat-lbl">Tasks Done</span></div>
+  </div>
+  <div class="grid-2 section-gap">
+    <div class="card">
+      <div class="card-title">😊 Mood Log</div>
+      <div id="moodLog"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📚 Study by Subject</div>
+      <div id="subjectLog"></div>
+    </div>
+  </div>
+  <div class="card section-gap">
+    <div class="card-title">💧 Water Streak</div>
+    <div id="waterStreak"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- Save Button -->
+<div class="save-bar">
+  <button class="save-btn" onclick="saveDay(true)">💾 Save Day</button>
+</div>
+<div class="save-toast" id="saveToast">✓ Day saved!</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+let currentDate = todayStr();
+let dayData = {};      // { "2025-01-01": { ... } }
+let habitDefs = [];    // [{id, name}]
+let timerInterval = null;
+let timerRunning = false;
+let timerTotal = 25 * 60;
+let timerLeft = 25 * 60;
+let timerPhase = 'Focus';
+let sessionStartTime = null;
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function emptyDay() {
+  return {
+    weather: '', temp: '',
+    mood: '',
+    schedule: {},
+    priorities: [],
+    todos: [],
+    things: [],
+    water: 0,
+    note: '',
+    notes: '',
+    moneyEntries: [],
+    sessions: [],
+    habits: {},
+  };
+}
+
+// ── LOAD / SAVE ─────────────────────────────────────────
+function loadAll() {
+  dayData = JSON.parse(localStorage.getItem('myDayData') || '{}');
+  habitDefs = JSON.parse(localStorage.getItem('myHabitDefs') || '[]');
+}
+
+function saveAll() {
+  localStorage.setItem('myDayData', JSON.stringify(dayData));
+  localStorage.setItem('myHabitDefs', JSON.stringify(habitDefs));
+}
+
+function getDay(date) {
+  if (!dayData[date]) dayData[date] = emptyDay();
+  return dayData[date];
+}
+
+function saveDay(showToast) {
+  const d = getDay(currentDate);
+  // gather schedule
+  document.querySelectorAll('.schedule-input').forEach(inp => {
+    d.schedule[inp.dataset.hour] = inp.value;
+  });
+  // note
+  const noteEl = document.getElementById('todayNote');
+  if (noteEl) d.note = noteEl.value;
+  const notesEl = document.getElementById('notesArea');
+  if (notesEl) d.notes = notesEl.value;
+  // weather temp
+  const wtEl = document.getElementById('weatherTemp');
+  if (wtEl) d.temp = wtEl.value;
+
+  saveAll();
+  if (showToast) {
+    const t = document.getElementById('saveToast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+}
+
+// ── DATE ────────────────────────────────────────────────
+function changeDate(val) {
+  saveDay();
+  currentDate = val;
+  renderPage();
+}
+
+function formatDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function isToday(str) { return str === todayStr(); }
+
+// ── NAV ─────────────────────────────────────────────────
+let currentPage = 'today';
+
+function showPage(name) {
+  saveDay();
+  currentPage = name;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'stats') renderStats();
+}
+
+// ── RENDER ───────────────────────────────────────────────
+function renderPage() {
+  document.getElementById('datePicker').value = currentDate;
+  const label = isToday(currentDate) ? 'Today — ' + formatDate(currentDate) : formatDate(currentDate);
+  document.getElementById('displayDate').textContent = label;
+  ['focusDateLabel','habitsDateLabel','moneyDateLabel','notesDateLabel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = isToday(currentDate) ? 'Today' : formatDate(currentDate);
+  });
+  renderSchedule();
+  renderChecklist('priority', 'priorityList');
+  renderChecklist('todo', 'todoList');
+  renderChecklist('things', 'thingsList');
+  renderWeather();
+  renderMood();
+  renderWater();
+  renderNote();
+  renderNotes();
+  renderHabits();
+  renderMoneyEntries();
+  renderSessions();
+}
+
+// ── SCHEDULE ─────────────────────────────────────────────
+function renderSchedule() {
+  const d = getDay(currentDate);
+  const list = document.getElementById('scheduleList');
+  list.innerHTML = '';
+  const hours = ['6 AM','7 AM','8 AM','9 AM','10 AM','11 AM','12 PM',
+    '1 PM','2 PM','3 PM','4 PM','5 PM','6 PM','7 PM','8 PM','9 PM','10 PM'];
+  hours.forEach(h => {
+    const val = d.schedule[h] || '';
+    const row = document.createElement('div');
+    row.className = 'schedule-row';
+    row.innerHTML = `
+      <span class="time-label">${h}</span>
+      <div class="schedule-dot ${val ? 'filled' : ''}"></div>
+      <input class="schedule-input" data-hour="${h}" placeholder="What's planned..." value="${val}" oninput="scheduleChanged(this)"/>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function scheduleChanged(inp) {
+  const d = getDay(currentDate);
+  d.schedule[inp.dataset.hour] = inp.value;
+  const dot = inp.previousElementSibling;
+  dot.className = 'schedule-dot' + (inp.value ? ' filled' : '');
+  saveAll();
+}
+
+// ── CHECKLIST ─────────────────────────────────────────────
+function renderChecklist(type, containerId) {
+  const d = getDay(currentDate);
+  const key = type === 'priority' ? 'priorities' : type === 'todo' ? 'todos' : 'things';
+  const items = d[key] || [];
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  items.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'checklist-item';
+    row.innerHTML = `
+      <div class="checkbox ${item.done ? 'checked' : ''}" onclick="toggleCheck('${type}', ${i})">
+        ${item.done ? '✓' : ''}
+      </div>
+      <input class="checklist-input ${item.done ? 'done' : ''}" 
+        value="${item.text || ''}" 
+        placeholder="Type here..."
+        oninput="updateItemText('${type}', ${i}, this.value)"/>
+      <button class="delete-btn" onclick="deleteItem('${type}', ${i})">×</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function addItem(type) {
+  const d = getDay(currentDate);
+  const key = type === 'priority' ? 'priorities' : type === 'todo' ? 'todos' : 'things';
+  d[key].push({ text: '', done: false });
+  saveAll();
+  renderChecklist(type, type === 'priority' ? 'priorityList' : type === 'todo' ? 'todoList' : 'thingsList');
+  // focus last input
+  setTimeout(() => {
+    const inputs = document.querySelectorAll(`#${type === 'priority' ? 'priorityList' : type === 'todo' ? 'todoList' : 'thingsList'} .checklist-input`);
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }, 50);
+}
+
+function toggleCheck(type, i) {
+  const d = getDay(currentDate);
+  const key = type === 'priority' ? 'priorities' : type === 'todo' ? 'todos' : 'things';
+  d[key][i].done = !d[key][i].done;
+  saveAll();
+  renderChecklist(type, type === 'priority' ? 'priorityList' : type === 'todo' ? 'todoList' : 'thingsList');
+}
+
+function updateItemText(type, i, val) {
+  const d = getDay(currentDate);
+  const key = type === 'priority' ? 'priorities' : type === 'todo' ? 'todos' : 'things';
+  d[key][i].text = val;
+  saveAll();
+}
+
+function deleteItem(type, i) {
+  const d = getDay(currentDate);
+  const key = type === 'priority' ? 'priorities' : type === 'todo' ? 'todos' : 'things';
+  d[key].splice(i, 1);
+  saveAll();
+  renderChecklist(type, type === 'priority' ? 'priorityList' : type === 'todo' ? 'todoList' : 'thingsList');
+}
+
+// ── WEATHER ──────────────────────────────────────────────
+function renderWeather() {
+  const d = getDay(currentDate);
+  document.querySelectorAll('.weather-opt').forEach(el => {
+    el.classList.toggle('selected', el.dataset.w === d.weather);
+  });
+  const wt = document.getElementById('weatherTemp');
+  if (wt) wt.value = d.temp || '';
+}
+
+function selectWeather(w) {
+  const d = getDay(currentDate);
+  d.weather = d.weather === w ? '' : w;
+  saveAll();
+  renderWeather();
+}
+
+// ── MOOD ──────────────────────────────────────────────────
+function renderMood() {
+  const d = getDay(currentDate);
+  document.querySelectorAll('.mood-opt').forEach(el => {
+    el.classList.toggle('selected', el.dataset.m === d.mood);
+  });
+}
+
+function selectMood(m) {
+  const d = getDay(currentDate);
+  d.mood = d.mood === m ? '' : m;
+  saveAll();
+  renderMood();
+}
+
+// ── WATER ─────────────────────────────────────────────────
+function renderWater() {
+  const d = getDay(currentDate);
+  document.querySelectorAll('.water-cup').forEach(cup => {
+    cup.classList.toggle('filled', parseInt(cup.dataset.cup) <= d.water);
+  });
+  document.getElementById('waterLabel').textContent = `${d.water} / 8 glasses`;
+}
+
+function toggleWater(n) {
+  const d = getDay(currentDate);
+  d.water = d.water === n ? n - 1 : n;
+  saveAll();
+  renderWater();
+}
+
+// ── NOTE ──────────────────────────────────────────────────
+function renderNote() {
+  const d = getDay(currentDate);
+  const el = document.getElementById('todayNote');
+  if (el) el.value = d.note || '';
+}
+function renderNotes() {
+  const d = getDay(currentDate);
+  const el = document.getElementById('notesArea');
+  if (el) el.value = d.notes || '';
+}
+
+// ── HABITS ────────────────────────────────────────────────
+function renderHabits() {
+  const d = getDay(currentDate);
+  const container = document.getElementById('habitsList');
+  container.innerHTML = '';
+  habitDefs.forEach((h, i) => {
+    const done = d.habits[h.id] || false;
+    const streak = getStreak(h.id);
+    const row = document.createElement('div');
+    row.className = 'habit-row';
+    row.innerHTML = `
+      <div class="habit-check ${done ? 'done' : ''}" onclick="toggleHabit('${h.id}', ${i})">
+        ${done ? '✓' : ''}
+      </div>
+      <span class="habit-name">${h.icon || '🌟'} ${h.name}</span>
+      <span class="habit-streak">${streak > 0 ? '🔥 ' + streak : ''}</span>
+      <button class="delete-btn" onclick="deleteHabit(${i})">×</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function addHabit() {
+  const name = prompt('Habit name (e.g. "Exercise 30 min"):');
+  if (!name) return;
+  const icon = prompt('Icon/emoji (optional, press Enter to skip):') || '🌟';
+  habitDefs.push({ id: 'h' + Date.now(), name, icon });
+  saveAll();
+  renderHabits();
+}
+
+function deleteHabit(i) {
+  if (!confirm('Delete this habit?')) return;
+  habitDefs.splice(i, 1);
+  saveAll();
+  renderHabits();
+}
+
+function toggleHabit(id, i) {
+  const d = getDay(currentDate);
+  d.habits[id] = !d.habits[id];
+  saveAll();
+  renderHabits();
+}
+
+function getStreak(habitId) {
+  let streak = 0;
+  let date = new Date(currentDate);
+  while (true) {
+    const str = date.toISOString().slice(0,10);
+    const d = dayData[str];
+    if (d && d.habits && d.habits[habitId]) {
+      streak++;
+      date.setDate(date.getDate() - 1);
+    } else break;
+  }
+  return streak;
+}
+
+// ── MONEY ─────────────────────────────────────────────────
+function renderMoneyEntries() {
+  const d = getDay(currentDate);
+  const container = document.getElementById('moneyEntriesList');
+  if (!container) return;
+  container.innerHTML = '';
+  let inc = 0, exp = 0;
+  (d.moneyEntries || []).forEach((e, i) => {
+    const row = document.createElement('div');
+    row.className = `money-entry-row ${e.type}`;
+    row.innerHTML = `
+      <span>${e.type === 'income' ? '↑' : '↓'}</span>
+      <span style="flex:1;">${e.desc}</span>
+      <span>₹ ${e.amount}</span>
+      <button class="delete-btn" onclick="deleteMoneyEntry(${i})">×</button>
+    `;
+    container.appendChild(row);
+    if (e.type === 'income') inc += parseFloat(e.amount || 0);
+    else exp += parseFloat(e.amount || 0);
+  });
+  if (!d.moneyEntries.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--soft-text);padding:20px;font-size:0.85rem;">No entries yet 🌸</div>';
+  }
+  document.getElementById('totalIncome').textContent = '₹ ' + inc.toFixed(0);
+  document.getElementById('totalExpense').textContent = '₹ ' + exp.toFixed(0);
+  const bal = inc - exp;
+  const balEl = document.getElementById('moneyBalance');
+  balEl.textContent = '₹ ' + bal.toFixed(0);
+  balEl.style.color = bal >= 0 ? '#3a8a5a' : '#c97b7b';
+}
+
+function addMoneyEntry(type) {
+  const desc = document.getElementById('moneyDesc').value.trim();
+  const amt = document.getElementById('moneyAmt').value;
+  if (!amt) return;
+  const d = getDay(currentDate);
+  d.moneyEntries.push({ type, desc: desc || (type === 'income' ? 'Income' : 'Expense'), amount: parseFloat(amt) });
+  document.getElementById('moneyDesc').value = '';
+  document.getElementById('moneyAmt').value = '';
+  saveAll();
+  renderMoneyEntries();
+}
+
+function deleteMoneyEntry(i) {
+  const d = getDay(currentDate);
+  d.moneyEntries.splice(i, 1);
+  saveAll();
+  renderMoneyEntries();
+}
+
+// ── FOCUS TIMER ───────────────────────────────────────────
+function setPreset(mins, phase) {
+  resetTimer();
+  timerTotal = mins * 60;
+  timerLeft = timerTotal;
+  timerPhase = phase;
+  updateTimerDisplay();
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('preset-' + mins).classList.add('active');
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('startStopBtn').textContent = '▶ Start';
+    if (sessionStartTime) {
+      finishSession();
+    }
+  } else {
+    sessionStartTime = new Date();
+    timerRunning = true;
+    document.getElementById('startStopBtn').textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      timerLeft--;
+      updateTimerDisplay();
+      if (timerLeft <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('startStopBtn').textContent = '▶ Start';
+        finishSession();
+        alert('⏰ ' + timerPhase + ' session complete! Great work 🌸');
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerLeft = timerTotal;
+  sessionStartTime = null;
+  document.getElementById('startStopBtn').textContent = '▶ Start';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerLeft / 60).toString().padStart(2, '0');
+  const s = (timerLeft % 60).toString().padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = m + ':' + s;
+  document.getElementById('timerPhase').textContent = timerPhase;
+  // Update ring
+  const pct = ((timerTotal - timerLeft) / timerTotal) * 100;
+  document.getElementById('timerCircle').style.background =
+    `conic-gradient(var(--rose) ${pct}%, var(--blush) ${pct}%)`;
+}
+
+function finishSession() {
+  const elapsed = Math.round((new Date() - sessionStartTime) / 1000);
+  if (elapsed < 30) { sessionStartTime = null; return; }
+  const subject = document.getElementById('sessionSubject').value || 'General';
+  const d = getDay(currentDate);
+  if (!d.sessions) d.sessions = [];
+  d.sessions.push({
+    subject,
+    phase: timerPhase,
+    duration: elapsed,
+    time: new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit'})
+  });
+  sessionStartTime = null;
+  saveAll();
+  renderSessions();
+}
+
+function renderSessions() {
+  const d = getDay(currentDate);
+  const container = document.getElementById('sessionLog');
+  if (!container) return;
+  const sessions = d.sessions || [];
+  container.innerHTML = '';
+  let total = 0;
+  sessions.forEach(s => {
+    total += s.duration;
+    const min = Math.floor(s.duration / 60);
+    const item = document.createElement('div');
+    item.className = 'session-item';
+    item.innerHTML = `
+      <div class="dot"></div>
+      <span>${s.subject}</span>
+      <span style="color:var(--soft-text);font-size:0.78rem;">${s.time}</span>
+      <div class="session-badge">${min}m</div>
+    `;
+    container.appendChild(item);
+  });
+  if (!sessions.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--soft-text);padding:20px;font-family:Caveat,cursive;font-size:1.1rem;">No sessions yet — start the timer! 📚</div>';
+  }
+  const th = Math.floor(total / 3600);
+  const tm = Math.floor((total % 3600) / 60);
+  document.getElementById('totalStudyTime').textContent = `${th}h ${tm}m`;
+}
+
+// ── HISTORY ───────────────────────────────────────────────
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  const keys = Object.keys(dayData).sort((a, b) => b.localeCompare(a));
+  container.innerHTML = '';
+  if (!keys.length) {
+    container.innerHTML = `<div class="history-empty"><div class="big-icon">🌸</div><p>No history yet — start tracking today!</p></div>`;
+    return;
+  }
+  keys.forEach(date => {
+    const d = dayData[date];
+    const tasks = [...(d.todos || []), ...(d.priorities || []), ...(d.things || [])];
+    const done = tasks.filter(t => t.done).length;
+    const studyMins = (d.sessions || []).reduce((s, x) => s + x.duration, 0);
+    const sm = Math.floor(studyMins / 60);
+    const card = document.createElement('div');
+    card.className = 'history-card' + (date === todayStr() ? ' today-highlight' : '');
+    const moodEmoji = {amazing:'😄',good:'🙂',okay:'😐',meh:'😕',bad:'😞'}[d.mood] || '';
+    card.innerHTML = `
+      <div class="history-card-date">${formatDate(date)} ${date === todayStr() ? '— Today 🌸' : ''}</div>
+      <div class="history-card-meta">
+        ${moodEmoji ? `<span class="history-pill">${moodEmoji} ${d.mood}</span>` : ''}
+        ${done > 0 ? `<span class="history-pill green">✓ ${done} tasks</span>` : ''}
+        ${sm > 0 ? `<span class="history-pill gold">📚 ${sm}m study</span>` : ''}
+        ${d.water > 0 ? `<span class="history-pill">💧 ${d.water} glasses</span>` : ''}
+        ${d.weather ? `<span class="history-pill">${{sunny:'☀️',cloudy:'☁️',rainy:'🌧️',windy:'💨',stormy:'⛈️',snowy:'❄️',foggy:'🌫️',hot:'🌡️'}[d.weather]||''}</span>` : ''}
+      </div>
+    `;
+    card.onclick = () => {
+      changeDate(date);
+      document.getElementById('datePicker').value = date;
+      showPage('today');
+    };
+    container.appendChild(card);
+  });
+}
+
+// ── STATS ─────────────────────────────────────────────────
+function renderStats() {
+  const keys = Object.keys(dayData);
+  document.getElementById('stat-days').textContent = keys.length;
+
+  let totalStudySec = 0, totalTasksDone = 0;
+  let moodCounts = {};
+  let subjectMins = {};
+  let waterDays = 0;
+
+  keys.forEach(date => {
+    const d = dayData[date];
+    (d.sessions||[]).forEach(s => {
+      totalStudySec += s.duration;
+      const subj = s.subject || 'General';
+      subjectMins[subj] = (subjectMins[subj] || 0) + Math.floor(s.duration/60);
+    });
+    [...(d.todos||[]),(d.priorities||[]),(d.things||[])].flat().forEach(t => { if(t.done) totalTasksDone++; });
+    if (d.mood) moodCounts[d.mood] = (moodCounts[d.mood] || 0) + 1;
+    if (d.water >= 8) waterDays++;
+  });
+
+  const th = Math.floor(totalStudySec / 3600);
+  document.getElementById('stat-study').textContent = th + 'h';
+  document.getElementById('stat-tasks').textContent = totalTasksDone;
+
+  // Mood log
+  const ml = document.getElementById('moodLog');
+  const moodEmojis = {amazing:'😄',good:'🙂',okay:'😐',meh:'😕',bad:'😞'};
+  ml.innerHTML = Object.entries(moodCounts).map(([m, c]) =>
+    `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:1.3rem;">${moodEmojis[m]||''}</span>
+      <span style="flex:1;font-size:0.9rem;text-transform:capitalize;">${m}</span>
+      <span style="font-family:'Playfair Display',serif;color:var(--deep-rose);font-weight:600;">${c} days</span>
+    </div>`
+  ).join('') || '<div style="color:var(--soft-text);text-align:center;padding:20px;font-family:Caveat,cursive;font-size:1.1rem;">No mood data yet 🌸</div>';
+
+  // Subject log
+  const sl = document.getElementById('subjectLog');
+  sl.innerHTML = Object.entries(subjectMins).sort((a,b)=>b[1]-a[1]).map(([s, m]) =>
+    `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="flex:1;font-size:0.9rem;">📚 ${s}</span>
+      <span style="font-family:'Playfair Display',serif;color:var(--deep-rose);font-weight:600;">${m}m</span>
+    </div>`
+  ).join('') || '<div style="color:var(--soft-text);text-align:center;padding:20px;font-family:Caveat,cursive;font-size:1.1rem;">No study data yet 📚</div>';
+
+  // Water streak
+  document.getElementById('waterStreak').innerHTML =
+    `<div style="text-align:center;padding:14px;font-family:Caveat,cursive;font-size:1.1rem;color:var(--soft-text);">
+      💧 Full 8-glass days: <span style="font-family:'Playfair Display',serif;color:var(--deep-rose);font-size:1.3rem;"> ${waterDays}</span>
+    </div>`;
+}
+
+// ── INIT ───────────────────────────────────────────────────
+loadAll();
+currentDate = todayStr();
+document.getElementById('datePicker').value = currentDate;
+renderPage();
+
+// Auto-save every 30 seconds
+setInterval(() => saveDay(), 30000);
+</script>
+</body>
+</html>
